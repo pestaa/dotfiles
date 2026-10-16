@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+IMAGE="rg.fr-par.scw.cloud/zovtware/devbox"
+PYTHON_VOLUME="devbox-python"
+
+net_args=()
+compose_net=""
+
+if compose_config=$(docker compose config --format json 2>/dev/null); then
+    cid=$(docker compose ps -q 2>/dev/null | head -n 1 || true)
+
+    if [[ -n "$cid" ]]; then
+        compose_net=$(docker inspect "$cid" --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{println}}{{end}}' | head -n 1)
+    else
+        proj_name=$(jq -r '.name // empty' <<<"$compose_config")
+        if [[ -n "$proj_name" ]] && docker network inspect "${proj_name}_default" >/dev/null 2>&1; then
+            compose_net="${proj_name}_default"
+        fi
+    fi
+
+    if [[ -n "$compose_net" ]]; then
+        echo "🔗 Attaching devbox to Compose network: $compose_net"
+        net_args=("--network=$compose_net")
+    else
+        echo "⚠️ Compose project detected, but no active network found. (Did you run 'docker compose up' first?)"
+    fi
+fi
+
+# A fresh named volume mounted over a path missing from the image is root-owned,
+# so hand it to the owner of /home/user once, on creation.
+if ! docker volume inspect "$PYTHON_VOLUME" >/dev/null 2>&1; then
+    docker volume create "$PYTHON_VOLUME" >/dev/null
+    docker run --rm --user root --entrypoint sh \
+        -v "$PYTHON_VOLUME:/home/user/python:z" \
+        "$IMAGE" -c 'chown "$(stat -c %u:%g /home/user)" /home/user/python'
+fi
+
+gpu_args=()
+for dev in /dev/dri /dev/kfd; do
+    if [[ -e "$dev" ]]; then
+        gpu_args+=(--device "$dev")
+    fi
+done
+# The container user needs the host's GIDs (render/video) that own the device nodes.
+for node in /dev/dri/renderD* /dev/kfd; do
+    if [[ -e "$node" ]]; then
+        gpu_args+=(--group-add "$(stat -c %g "$node")")
+    fi
+done
+
+docker_args=(
+    --rm -it
+    -v "$HOME/Documents:/home/user/Documents:z"
+    -v "$HOME/.claude:/home/user/.claude:z"
+    -v "$HOME/.claude.json:/home/user/.claude.json:z"
+    -v "$HOME/.config/opencode:/home/user/.config/opencode:z"
+    -v "$HOME/.serena:/home/user/.serena:z"
+    -v "$HOME/.openhands:/home/user/.openhands:z"
+    -v "$PYTHON_VOLUME:/home/user/python:z"
+    -v "$PWD:/devbox$PWD:z"
+    -e "INTELEPHENSE_LICENSE_KEY=00C2SC1ZFBRPP0L"
+    -w "/devbox$PWD"
+    --shm-size=2g
+    --mount "type=tmpfs,dst=/run,tmpfs-mode=1777"
+)
+
+exec docker run "${docker_args[@]}" "${net_args[@]}" "${gpu_args[@]}" "$IMAGE" "$@"

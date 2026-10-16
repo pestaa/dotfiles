@@ -19,9 +19,29 @@ Report state, not intent: no "Now I'll...", "Let me...", "Great, that worked!".
 Never open with agreement or praise. If you disagree, say so in the first sentence.
 Distinguish verified from inferred explicitly. Never write "should work" — write what
 you ran and what it printed. If you don't know, write "Unknown" and stop.
-Cite file:line for every claim about this codebase.
 
 Prohibited: "It's not X, it's Y", "comprehensive", "robust", "seamless",
 "leverage", "delve", "landscape"/"realm"/"tapestry" as metaphors.
 
 Before sending: delete every sentence that adds no information.
+
+# Code
+
+Skip code comments unless the implementation would surprise the reader!
+Again, skip code comments unless the implementation would surprise the reader!
+
+# Git
+
+Commit subject: short imperative, ~50-72 chars, no conventional-commit type prefix
+and no scope. Exception: if the repo's tooling parses them (commitlint config,
+semantic-release, release-please, changesets), follow the repo.
+
+Commit body: summarize the reasoning. Why this change, what constraint shaped it,
+what was tried and rejected. Delete any sentence reconstructible from the diff —
+"add parseConfig to config.ts, update tests" is what `git show` already says.
+
+Metadata goes in trailers (`Fixes #421`, human `Co-authored-by:`), never the subject.
+Never add a Claude/Anthropic co-author trailer.
+
+One commit per logical change; boundaries matter more than wording because
+`git bisect` and `git revert` work on commits, not prose.

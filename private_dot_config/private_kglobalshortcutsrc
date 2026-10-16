@@ -1,7 +1,8 @@
 [ActivityManager]
 _k_friendly_name=Activity Manager
-switch-to-activity-2ef5d5d9-7f50-4f19-99c5-3c9494eafe27=none,none,Switch to activity "Class Central"
-switch-to-activity-b7a369b2-519a-430b-a1c6-00a5dc26d53d=none,none,Switch to activity "zovtware"
+switch-to-activity-292c7cca-3d7b-459b-8549-0737123936c5=Meta+2,none,Switch to activity "SziaWEB"
+switch-to-activity-2ef5d5d9-7f50-4f19-99c5-3c9494eafe27=Meta+3,none,Switch to activity "Class Central"
+switch-to-activity-b7a369b2-519a-430b-a1c6-00a5dc26d53d=Meta+1,none,Switch to activity "zovtware"
 
 [KDE Keyboard Layout Switcher]
 Switch keyboard layout to English (US)=none,none,Switch keyboard layout to English (US)
@@ -40,7 +41,7 @@ push_to_talk=none,none,Push to talk
 
 [krusader]
 _k_friendly_name=Krusader
-bring_main_window_to_top=Meta+K,Meta+K,Bring Main Window to Top
+bring_main_window_to_top=none,Meta+K,Bring Main Window to Top
 
 [ksmserver]
 Halt Without Confirmation=none,none,Shut Down Without Confirmation
@@ -301,8 +302,13 @@ _launch=Meta+Return
 _launch=none
 
 [services][org.kde.spectacle.desktop]
+CurrentMonitorScreenShot=none
+OpenWithoutScreenshot=none
 RecordRegion=none
 _launch=Print
+
+[services][org.keepassxc.KeePassXC.desktop]
+_launch=Meta+X
 
 [surface-transient]
 LOGO+0=none,Meta+0,toggle_quick_terminal
