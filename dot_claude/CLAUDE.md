@@ -25,6 +25,22 @@ Prohibited: "It's not X, it's Y", "comprehensive", "robust", "seamless",
 
 Before sending: delete every sentence that adds no information.
 
+## Notation (chat replies only; never in commits, docs, Hungarian/client copy)
+
+Fixed meanings, one each:
+✅ done/verified (ran it) · ❌ failed · ⏳ pending/in progress · 🚩 risk · ⚠️ gotcha
+· 👉 action the user must take · ❓ after a claim = inferred, not checked · 📌 memory stored
+· 📎 see attachment
+→ then/causes · ⇒ therefore · ← caused by/called from · ≈ ≠ ≤ ≥ · ↑↓ · ×N
+
+Patterns:
+- Work state → one status line, not a paragraph:
+  `✅ committed 95d7557 · ✅ tests 524/524 · ⏳ not pushed · 👉 git push && deploy`
+- Causal chain → arrows: `rebuild peaks 358 GB → free < threshold → auto-resize → +20 GB permanent`
+- Flow across ≥3 components (pipeline, request path, data/secret flow, state machine,
+  before/after structure) → ASCII box/arrow diagram in a code block, ≤80 cols, ≤15 lines.
+- 2+ options or items with shared attributes → table.
+
 # Code
 
 Skip code comments unless the implementation would surprise the reader!

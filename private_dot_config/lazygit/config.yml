@@ -1,3 +1,5 @@
+os:
+  editPreset: nvim
 git:
   diffRenderers:
     - command: delta-auto --paging=never --line-numbers --hyperlinks --hyperlinks-file-link-format="lazygit-edit://{path}:{line}"
@@ -10,12 +12,16 @@ customCommands:
     output: terminal
   - key: "o"
     context: "localBranches"
-    description: "Create pull request (gh)"
-    command: "gh pr create --fill-verbose{{if not .SelectedLocalBranch.Head}} --head {{.SelectedLocalBranch.Name | quote}}{{end}}"
+    description: "Create pull request (gh/fj)"
+    command: >-
+      if git remote get-url origin | grep -qF forge.zovtware.com;
+      then fj -H forge.zovtware.com pr create -A{{if not .SelectedLocalBranch.Head}} --head {{.SelectedLocalBranch.Name | quote}}{{end}};
+      else gh pr create --fill-verbose{{if not .SelectedLocalBranch.Head}} --head {{.SelectedLocalBranch.Name | quote}}{{end}};
+      fi
     output: terminal
   - key: "O"
     context: "localBranches"
-    description: "Create pull request options (gh)"
+    description: "Create pull request options (gh/fj)"
     prompts:
       - type: "menu"
         title: "Pull request type"
@@ -30,5 +36,11 @@ customCommands:
         key: "Base"
         suggestions:
           command: "git for-each-ref --format='%(refname:lstrip=3)' refs/remotes/origin"
-    command: "gh pr create --fill-verbose {{.Form.Draft}} --base {{.Form.Base | quote}}{{if not .SelectedLocalBranch.Head}} --head {{.SelectedLocalBranch.Name | quote}}{{end}}"
+    # fj has no --draft: a "WIP: " title marks drafts, so replicate -A's title guess (single commit subject, else branch name)
+    command: >-
+      if git remote get-url origin | grep -qF forge.zovtware.com;
+      then fj -H forge.zovtware.com pr create -A --base {{.Form.Base | quote}}{{if not .SelectedLocalBranch.Head}} --head {{.SelectedLocalBranch.Name | quote}}{{end}}{{if .Form.Draft}}
+      "WIP: $(b={{.SelectedLocalBranch.Name | quote}}; if [ "$(git rev-list --count {{printf "origin/%s" .Form.Base | quote}}..$b)" = 1 ]; then git log -1 --format=%s $b; else echo $b; fi)"{{end}};
+      else gh pr create --fill-verbose {{.Form.Draft}} --base {{.Form.Base | quote}}{{if not .SelectedLocalBranch.Head}} --head {{.SelectedLocalBranch.Name | quote}}{{end}};
+      fi
     output: terminal
