@@ -1,4 +1,6 @@
 prSections:
+  - title: Open
+    filters: is:open
   - title: My Pull Requests
     filters: is:open author:@me
   - title: Needs My Review
@@ -6,6 +8,8 @@ prSections:
   - title: Involved
     filters: is:open involves:@me -author:@me
 issuesSections:
+  - title: Open
+    filters: is:open
   - title: My Issues
     filters: is:open author:@me
   - title: Assigned
@@ -40,7 +44,7 @@ defaults:
   prApproveComment: LGTM
   issuesLimit: 20
   notificationsLimit: 20
-  view: prs
+  view: issues
   layout:
     prs:
       updatedAt:
@@ -83,6 +87,13 @@ keybindings:
       name: Merge via Rebase
       command: gh pr merge {{.PrNumber}} --rebase --delete-branch
 
+    - key: M
+      name: Merge via Rebase (admin bypass)
+      command: >
+        printf 'Admin-merge {{.RepoName}}#{{.PrNumber}}, bypassing all checks? [y/N] ' &&
+        read ok && [ "$ok" = y ] &&
+        gh pr merge {{.PrNumber}} --repo {{.RepoName}} --rebase --delete-branch --admin
+
     - key: e
       name: Enhance
       command: gh enhance {{.PrNumber}}
@@ -92,10 +103,28 @@ keybindings:
       name: Update via Rebase
       command: gh pr update-branch {{.PrNumber}} --rebase
 
+    - key: f2
+      name: edit PR
+      command: gh pr edit {{.PrNumber}} --repo {{.RepoName}}
+
+    - key: ctrl+r
+      name: review in hunk
+      command: >
+        git fetch -q origin "pull/{{.PrNumber}}/head" "{{.BaseRefName}}" &&
+        ~/.hunk/bin/hunk diff "origin/{{.BaseRefName}}...FETCH_HEAD"
+
   issues:
     - key: b
       name: checkout issue branch
       command: gh issue develop {{.IssueNumber}} --repo {{.RepoName}} --checkout
+
+    - key: N
+      name: new issue
+      command: gh issue create --repo {{.RepoName}}
+
+    - key: f2
+      name: edit issue
+      command: gh issue edit {{.IssueNumber}} --repo {{.RepoName}}
 
 repoPaths: {}
 theme:
